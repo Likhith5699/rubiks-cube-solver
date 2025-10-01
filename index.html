@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Rubik's Cube Solver</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; }
+  #cubeDisplay div { box-sizing: border-box; }
+  #moveHistory { max-height: 120px; overflow-y: auto; border: 1px solid #ccc; padding: 5px; font-family: monospace; }
+  #moveHistory li.active { color: royalblue; font-weight: bold; }
+  button { margin: 2px; }
+  #phaseText { margin: 10px 0; font-weight: bold; font-size: 1.2em; }
+</style>
+</head>
+<body>
+
+<h1>Rubik's Cube Solver</h1>
+
+<div id="cubeDisplay"></div>
+
+<div id="controls" style="margin-top:20px;">
+  <button onclick="rotateAndDisplay('Front')">Rotate Front</button>
+  <button onclick="rotateAndDisplay('Back')">Rotate Back</button>
+  <button onclick="rotateAndDisplay('Left')">Rotate Left</button>
+  <button onclick="rotateAndDisplay('Right')">Rotate Right</button>
+  <button onclick="rotateAndDisplay('Up')">Rotate Up</button>
+  <button onclick="rotateAndDisplay('Down')">Rotate Down</button>
+  <button onclick="startSolving()">Solve Cube</button>
+
+  <div id="phaseText">Current Phase: Ready to Solve</div>
+
+  <label for="speedSlider">Animation Speed (ms):</label>
+  <input type="range" id="speedSlider" min="100" max="2000" step="50" value="700" onchange="setAnimationSpeed(this.value)" />
+  <span id="speedValue">700</span> ms
+
+  <br/><br/>
+  <button onclick="startReplay()">Play Replay</button>
+  <button onclick="pauseReplay()">Pause Replay</button>
+  <button onclick="stopReplay()">Stop Replay</button>
+
+  <br/><br/>
+  <button onclick="undoLastMove()">Undo</button>
+  <button onclick="redoLastMove()">Redo</button>
+  <button onclick="resetCube()">Reset & Scramble</button>
+
+  <br/><br/>
+  <button onclick="saveMoves()">Save Moves</button>
+  <input id="loadMovesInput" type="file" accept=".json" onchange="handleLoadMoves(event)" />
+</div>
+
+<div style="margin-top:20px;">
+  <h3>Move History</h3>
+  <ul id="moveHistory"></ul>
+</div>
+
+<script src="script.js"></script>
+
+<script>
+  const speedSlider = document.getElementById('speedSlider');
+  const speedValue = document.getElementById('speedValue');
+  speedSlider.oninput = () => {
+    speedValue.textContent = speedSlider.value;
+    setAnimationSpeed(speedSlider.value);
+  };
+
+  function handleLoadMoves(event) {
+    const file = event.target.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = e => loadMoves(e.target.result);
+      reader.readAsText(file);
+    }
+  }
+
+  window.onload = () => {
+    resetCube();
+    setPhaseText("Ready to Solve");
+  };
+</script>
+
+</body>
+</html>
